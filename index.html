@@ -1,0 +1,703 @@
+<html>
+  <head>
+    <script src="https://cdn.jsdelivr.net/gh/aframevr/aframe@9be20e68be9bd60f7346855d76c272fa90f01a7d/dist/aframe-master.min.js"></script>
+
+    <script src="https://unpkg.com/aframe-state-component@7.1.0/dist/aframe-state-component.min.js"></script>
+
+    <script src="https://unpkg.com/aframe-atlas-uvs-component@3.0.0/dist/aframe-atlas-uvs-component.min.js"></script>
+<!--     <script src="https://unpkg.com/aframe-orbit-controls@1.3.0/dist/aframe-orbit-controls.min.js"></script> -->
+    <script src="aframe-orbit-controls.min.js"></script>
+    <script src="https://rawcdn.githack.com/dbradleyfl/aframe-gridhelper/b8a6613acae0d41352478760467747cd0827b7ab/dist/aframe-gridhelper-component.min.js"></script>
+    <script src="https://unpkg.com/aframe-lensflare-component@1.0.3/dist/aframe-lensflare-component.min.js"></script>
+    <script src="https://unpkg.com/aframe-log-component/dist/aframe-log-component.min.js"></script>
+    <script src="https://unpkg.com/aframe-troika-text/dist/aframe-troika-text.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/aframe-blink-controls/dist/aframe-blink-controls.min.js"></script>
+
+    <script src="state.js"></script>
+    <script src="timer.js"></script>
+  </head>
+  <body>
+    <a-scene
+      log="console: false"
+      renderer="colorManagement: true; highRefreshRate: true; foveationLevel: 3; physicallyCorrectLights: true; logarithmicDepthBuffer: false;"
+      gltf-model="dracoDecoderPath: https://www.gstatic.com/draco/v1/decoders/"
+    >
+      <a-assets>
+        <a-asset-item
+          id="signal-model"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fsignal.glb?v=1599763649533"
+        ></a-asset-item>
+        <a-asset-item
+          id="pole-model"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fpole.glb?v=1599763648742"
+        ></a-asset-item>
+        <a-asset-item
+          id="bracket-model"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fbracket.glb?v=1599763648394"
+        ></a-asset-item>
+
+        <a-asset-item
+          id="mast-model"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fmast.glb?v=1599763648556"
+        ></a-asset-item>
+        <a-asset-item
+          id="bracket-mast-side-model"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fbracket-mast-side.glb?v=1599763648001"
+        ></a-asset-item>
+        <a-asset-item
+          id="bracket-mast-top-model"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fbracket-mast-top.glb?v=1599763648233"
+        ></a-asset-item>
+        <a-asset-item
+          id="bracket-ped-model"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fbracket-ped.glb?v=1599763648365"
+        ></a-asset-item>
+        <a-asset-item
+          id="signal-ped-model"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fsignal-ped.glb?v=1599763649319"
+        ></a-asset-item>
+
+        <a-asset-item
+          id="clipboard-model"
+          src="https://cdn.glitch.com/1bc12c66-23e3-4241-b11e-6a23b138bff5%2Fclipboard.glb?v=1600577572853"
+        ></a-asset-item>
+        <a-asset-item
+          id="clipboard-model-pbr"
+          src="https://cdn.glitch.com/8c6c00d1-6515-42cf-b483-13e60667903c%2Fclipboard-pbr.glb?v=1602304783362"
+        ></a-asset-item>
+        <img
+          id="lensflare-red"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Flensflare-red.png?v=1599763652106"
+          crossorigin="anonymous"
+        />
+        <img
+          id="lensflare"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Flensflare.png?v=1599972232786"
+          crossorigin="anonymous"
+        />
+        <img
+          id="signal-ped-off"
+          src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fsignal-ped-off.jpg?v=1599763649373"
+          crossorigin="anonymous"
+        />
+        <img
+          id="scanlines"
+          src="https://cdn.glitch.com/2c083d3e-38a3-4f6a-af14-78824b0f5522%2Fscanlines-imperfect2.png?v=1602476232210"
+          crossorigin="anonymous"
+        />
+
+        <a-mixin
+          id="ped-signal"
+          scale="0.5 0.45 0.5"
+          atlas-uvs="totalRows: 3; totalColumns: 3"
+          material="src: https://cdn.glitch.com/d9b0e5e4-5889-4b90-b328-b5b9a81b1177%2Fped-signal-atlas.jpg?v=1602781742645"
+          geometry="primitive: plane; buffer: false; skipCache: true"
+        ></a-mixin>
+        <a-mixin id="ped-off" atlas-uvs="column: 1; row: 1"></a-mixin>
+        <a-mixin id="ped-walk-on" atlas-uvs="column: 2; row: 1"></a-mixin>
+        <a-mixin id="ped-hand-on" atlas-uvs="column: 3; row: 1"></a-mixin>
+
+        <a-mixin
+          id="signal-led"
+          scale="0.3 0.3 0.3"
+          atlas-uvs="totalRows: 3; totalColumns: 3"
+          material="src: https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fled-signal-atlas.jpg?v=1599763651234"
+          geometry="primitive: plane; buffer: false; skipCache: true"
+        ></a-mixin>
+        <a-mixin id="off" atlas-uvs="column: 2; row: 1"></a-mixin>
+        <a-mixin id="green-on" atlas-uvs="column: 1; row: 2"></a-mixin>
+        <a-mixin id="yellow-on" atlas-uvs="column: 2; row: 2"></a-mixin>
+        <a-mixin id="red-on" atlas-uvs="column: 3; row: 2"></a-mixin>
+        <a-mixin id="green-off" atlas-uvs="column: 1; row: 3"></a-mixin>
+        <a-mixin id="yellow-off" atlas-uvs="column: 2; row: 3"></a-mixin>
+        <a-mixin id="red-off" atlas-uvs="column: 3; row: 3"></a-mixin>
+      </a-assets>
+
+      <a-entity
+        gridhelper="size:30;divisions:60;colorGrid:#222222;colorCenterLine:#555555;"
+      ></a-entity>
+      <a-entity light="type: ambient; color: #FFF; intensity: 2"></a-entity>
+      <a-entity
+        light="intensity: 0.6"
+        position="6.83657 4.70003 5.6484"
+      ></a-entity>
+      <a-sky
+        src="https://cdn.glitch.com/ceb2f025-90b2-46ba-8bb9-dbf0bd0c7282%2Fsky14_brown.jpg?v=1599763794995"
+        position="0 -10 0"
+      ></a-sky>
+
+<!--       <a-entity id="cameraRig">
+        <a-entity
+          id="camera"
+          camera
+          wasd-controls="enabled: false"
+          orbit-controls="autoRotate: false;autoRotateSpeed:0.02;target: 0 2 0;initialPosition:6.75 2 6.75;minDistance:3;maxDistance:100;enableKeys:false"
+        >
+        </a-entity>
+      </a-entity> -->
+      
+      <!-- camera rig -->
+      <a-entity id="cameraRig">
+        <!-- camera -->
+        <a-entity id="camera" camera wasd-controls look-controls orbit-controls="autoRotate: false;autoRotateSpeed:0.02;target: 0 2 0;initialPosition:10.75 2 6.75;minDistance:3;maxDistance:100;enableKeys:false"
+></a-entity>
+        <!-- hand controls -->
+        <a-entity id="left-hand" oculus-touch-controls="hand: left" blink-controls="cameraRig: #cameraRig"></a-entity>
+        <a-entity id="right-hand" oculus-touch-controls="hand: right"></a-entity>
+      </a-entity>
+
+      <a-entity
+        id="signal-controller"
+        signal-timer
+        bind__signal-timer="intervalArray: signal.card.intervals"
+        signal-debug="displayTargetCycleCounter: #display-cycle-timer;
+                      displayTargetIntervalCountdown: #display-interval-countdown;
+                      displayTargetCycleLength: #display-cycle-length"
+      >
+      </a-entity>
+
+      <a-entity
+        id="clipboardDock"
+        rotation="0 45 0"
+        scale="8 8 8"
+        position="5 2 5"
+      >
+        <a-entity
+          class="clipboard"
+          gltf-model="#clipboard-model-pbr"
+          scale="0.015 0.015 0.015"
+          rotation="0 -90 0"
+        ></a-entity>
+        <a-entity
+          id="timerWidget"
+          geometry="primitive: box; height: 1; width: 3; depth: 0.2"
+          material="color: black"
+          scale="0.1 0.1 0.1"
+          position="0 0.1 0"
+        ></a-entity>
+        <a-troika-text
+          id="display-cycle-timer"
+          color="red"
+          font="https://cdn.glitch.com/a20e51ea-9945-4113-8184-c4af37a07735%2FDSEG14Classic-Regular.woff?v=1600319573940"
+          position="0.08 0.12 0.011"
+          scale="0.1 0.1 0.1"
+        ></a-troika-text>
+        <a-troika-text
+          id="display-cycle-length"
+          color="red"
+          font="https://cdn.glitch.com/a20e51ea-9945-4113-8184-c4af37a07735%2FDSEG14Classic-Regular.woff?v=1600319573940"
+          position="0.08 0.08 0.011"
+          scale="0.1 0.1 0.1"
+        ></a-troika-text>
+
+        <a-troika-text
+          position="-0.12 0.11 0.011"
+          scale="0.15 0.2 0.2"
+          id="display-interval-count"
+          bind__value="signal.now.intervalIndexPadded"
+          color="red"
+          font="https://cdn.glitch.com/a20e51ea-9945-4113-8184-c4af37a07735%2FDSEG14Classic-Regular.woff?v=1600319573940"
+        ></a-troika-text>
+        <a-troika-text
+          position="-0.06 0.11 0.011"
+          id="display-interval-countdown"
+          scale="0.15 0.2 0.2"
+          color="red"
+          font="https://cdn.glitch.com/a20e51ea-9945-4113-8184-c4af37a07735%2FDSEG14Classic-Regular.woff?v=1600319573940"
+        ></a-troika-text>
+        <a-troika-text
+          position="0.02 0.13994 0.011"
+          scale="0.05 0.05 0.05"
+          id="display-label-cycle-time"
+          value="TOTAL CYCLE CLOCK"
+          color="red"
+          anchor="left"
+          font="https://cdn.glitch.com/1bc12c66-23e3-4241-b11e-6a23b138bff5%2FBebasNeueRegular.otf?v=1600640515273"
+        ></a-troika-text>
+        <a-troika-text
+          position="0.02 0.1 0.011"
+          scale="0.05 0.05 0.05"
+          id="display-label-cycle-length"
+          value="TOTAL CYCLE LENGTH"
+          color="red"
+          anchor="left"
+          font="https://cdn.glitch.com/1bc12c66-23e3-4241-b11e-6a23b138bff5%2FBebasNeueRegular.otf?v=1600640515273"
+        ></a-troika-text>
+        <a-troika-text
+          position="-0.08 0.13994 0.011"
+          scale="0.05 0.05 0.05"
+          id="display-label-countdown"
+          value="COUNTDOWN"
+          color="red"
+          anchor="left"
+          font="https://cdn.glitch.com/1bc12c66-23e3-4241-b11e-6a23b138bff5%2FBebasNeueRegular.otf?v=1600640515273"
+        ></a-troika-text>
+        <a-troika-text
+          position="-0.14 0.13994 0.011"
+          scale="0.05 0.05 0.05"
+          id="display-label-interval"
+          value="INTERVAL Nº"
+          color="red"
+          anchor="left"
+          font="https://cdn.glitch.com/1bc12c66-23e3-4241-b11e-6a23b138bff5%2FBebasNeueRegular.otf?v=1600640515273"
+        ></a-troika-text>
+        <a-entity
+          id="lcdWidget"
+          geometry="width: 3; depth: 0.2"
+          material="color: black"
+          scale="0.1 0.25 0.1"
+          position="0 -0.09024 0"
+          visible=""
+        ></a-entity>
+        <a-troika-text
+          position="-0.14 0.02334 0.011"
+          scale="0.05 0.05 0.05"
+          id="LCD-label-interval"
+          value="INTERVAL Nº"
+          color="red"
+          anchor="left"
+          font="https://cdn.glitch.com/1bc12c66-23e3-4241-b11e-6a23b138bff5%2FBebasNeueRegular.otf?v=1600640515273"
+          troika-text="value: MINI CRT TERMINAL"
+        ></a-troika-text>
+        <a-entity
+          id="lcdbg"
+          scale="0.29 0.215 0.29"
+          material="src: #scanlines; repeat: 1 8; opacity: 0.2"
+          geometry="primitive: plane; buffer: false; skipCache: true"
+          position="0 -0.099 0.011"
+        ></a-entity>
+
+        <a-troika-text
+          position="-0.126 0.014 0.012"
+          scale="0.0375 0.05 0.05"
+          id="intervals-display"
+          baseline="top"
+          value="╔═TIMING CARD══════════╦═INTERVALS═══════════════════╗
+║ 16th and Harrison    ║ │1│ 2  3  4  5  6  7  8  9  ║
+╠═PHASES═══════════════╬═╪═╪═════════════════════════╣
+║ 2. Harrison (NB)     ║ │G│ G  Y  R  R  R  R  R  R  ║
+║ 4. 16th St (EB)      ║ │R│ R  R  R  G  G  G  Y  R  ║
+║ 6. Harrison (SB)     ║ │G│ G  Y  R  R  R  R  R  R  ║
+║ 8. 16th St (WB)      ║ │R│ R  R  R  G  G  G  Y  R  ║"
+          material="src: #scanlines; color: #f00; repeat: 1 4; shader: flat"
+          anchor="left"
+          font="https://cdn.glitch.com/8c6c00d1-6515-42cf-b483-13e60667903c%2FMorePerfectDOSVGA.ttf?v=1602136273615"
+        ></a-troika-text>
+      </a-entity>
+
+      <a-entity id="signal-construct-1" class="phase1" position="-8 0 -9.7">
+        <a-entity
+          class="signal"
+          gltf-model="#signal-model"
+          position="-0.260 0 0"
+          rotation="0 34.9 0"
+        >
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <a-entity
+              mixin="signal-led red-off"
+              position="0 0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led red-on"
+              position="0 0.356 0.02"
+              bind__visible="signal.now.phase['4'] === 'R'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity mixin="signal-led yellow-off" position="0 0 0"></a-entity>
+            <a-entity
+              mixin="signal-led yellow-on"
+              position="0 0 0.02"
+              bind__visible="signal.now.phase['4'] === 'Y'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: yellow;"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-off"
+              position="0 -0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-on"
+              position="0 -0.356 0.02"
+              bind__visible="signal.now.phase['4'] === 'G'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: green;"
+            ></a-entity>
+          </a-entity>
+        </a-entity>
+        <a-entity class="pole" gltf-model="#pole-model"></a-entity>
+        <a-entity class="bracket" gltf-model="#bracket-model"></a-entity>
+      </a-entity>
+
+      <a-entity id="signal-construct-2" class="phase1" position="8 0 -9.7">
+        <a-entity class="mast" gltf-model="#mast-model"></a-entity>
+        <a-entity
+          class="bracket-mast-side"
+          gltf-model="#bracket-mast-side-model"
+        ></a-entity>
+        <a-entity
+          class="bracket-mast-top"
+          gltf-model="#bracket-mast-top-model"
+        ></a-entity>
+        <a-entity
+          class="bracket-mast-top"
+          gltf-model="#bracket-mast-top-model"
+          position="3 0 0"
+        ></a-entity>
+        <a-entity
+          class="bracket-mast-ped"
+          gltf-model="#bracket-ped-model"
+        ></a-entity>
+        <a-entity class="signal-ped" gltf-model="#signal-ped-model">
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <!-- ped-signal ped-off ped-walk-on ped-hand-on -->
+            <a-entity
+              mixin="ped-signal ped-off"
+              position="0.15 -1.45 0"
+            ></a-entity>
+            <a-entity
+              mixin="ped-signal ped-walk-on"
+              position="0.15 -1.45 0.02"
+              bind__visible="signal.now.phase['4p'] === 'W'"
+              lensflare="createLight: false; relative: true; size:100; src: #lensflare; lightColor:white;"
+            ></a-entity>
+            <a-entity
+              mixin="ped-signal ped-hand-on"
+              position="0.15 -1.45 0.02"
+              bind__visible="signal.now.phase['4p'] === 'H'"
+              lensflare="createLight: false; relative: true; size:100; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity
+              class="flash-parent"
+              bind__visible="signal.now.phase['4p'] === 'F'"
+            >
+              <a-entity
+                mixin="ped-signal ped-hand-on"
+                position="0.15 -1.45 0.02"
+                lensflare="createLight: false; relative: true; size:100; src: #lensflare; lightColor:red;"
+                flash
+              ></a-entity>
+            </a-entity>
+          </a-entity>
+        </a-entity>
+        <a-entity
+          class="signal phase"
+          gltf-model="#signal-model"
+          position="0.302 0 0"
+          rotation="0 -20.1 0"
+        >
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <a-entity
+              mixin="signal-led red-off"
+              position="0 0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led red-on"
+              position="0 0.356 0.02"
+              bind__visible="signal.now.phase['4'] === 'R'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity mixin="signal-led yellow-off" position="0 0 0"></a-entity>
+            <a-entity
+              mixin="signal-led yellow-on"
+              position="0 0 0.02"
+              bind__visible="signal.now.phase['4'] === 'Y'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: yellow;"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-off"
+              position="0 -0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-on"
+              position="0 -0.356 0.02"
+              bind__visible="signal.now.phase['4'] === 'G'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: green;"
+            ></a-entity>
+          </a-entity>
+        </a-entity>
+        <a-entity
+          class="signal"
+          gltf-model="#signal-model"
+          position="-8.138 3.160 0"
+        >
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <a-entity
+              mixin="signal-led red-off"
+              position="0 0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led red-on"
+              position="0 0.356 0.02"
+              bind__visible="signal.now.phase['4'] === 'R'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity mixin="signal-led yellow-off" position="0 0 0"></a-entity>
+            <a-entity
+              mixin="signal-led yellow-on"
+              position="0 0 0.02"
+              bind__visible="signal.now.phase['4'] === 'Y'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: yellow;"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-off"
+              position="0 -0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-on"
+              position="0 -0.356 0.02"
+              bind__visible="signal.now.phase['4'] === 'G'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: green;"
+            ></a-entity>
+          </a-entity>
+        </a-entity>
+        <a-entity
+          class="signal"
+          gltf-model="#signal-model"
+          position="-5.133 3.160 0"
+        >
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <a-entity
+              mixin="signal-led red-off"
+              position="0 0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led red-on"
+              position="0 0.356 0.02"
+              bind__visible="signal.now.phase['4'] === 'R'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity mixin="signal-led yellow-off" position="0 0 0"></a-entity>
+            <a-entity
+              mixin="signal-led yellow-on"
+              position="0 0 0.02"
+              bind__visible="signal.now.phase['4'] === 'Y'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: yellow;"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-off"
+              position="0 -0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-on"
+              position="0 -0.356 0.02"
+              bind__visible="signal.now.phase['4'] === 'G'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: green;"
+            ></a-entity>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+
+      <a-entity
+        id="signal-construct-3"
+        class="phase2"
+        position="-10.5 0 6.3"
+        rotation="0 90 0"
+      >
+        <a-entity
+          class="signal"
+          gltf-model="#signal-model"
+          position="-0.260 0 0"
+          rotation="0 15 0"
+        >
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <a-entity
+              mixin="signal-led red-off"
+              position="0 0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led red-on"
+              position="0 0.356 0.02"
+              bind__visible="signal.now.phase['2'] === 'R'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity mixin="signal-led yellow-off" position="0 0 0"></a-entity>
+            <a-entity
+              mixin="signal-led yellow-on"
+              position="0 0 0.02"
+              bind__visible="signal.now.phase['2'] === 'Y'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: yellow;"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-off"
+              position="0 -0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-on"
+              position="0 -0.356 0.02"
+              bind__visible="signal.now.phase['2'] === 'G'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: green;"
+            ></a-entity>
+          </a-entity>
+        </a-entity>
+        <a-entity class="pole" gltf-model="#pole-model"></a-entity>
+        <a-entity class="bracket" gltf-model="#bracket-model"></a-entity>
+      </a-entity>
+
+      <a-entity
+        id="signal-construct-4"
+        class="phase2"
+        position="-10.5 0 -7.2"
+        rotation="0 90 0"
+      >
+        <a-entity class="mast" gltf-model="#mast-model"></a-entity>
+        <a-entity
+          class="bracket-mast-side"
+          gltf-model="#bracket-mast-side-model"
+        ></a-entity>
+        <a-entity
+          class="bracket-mast-top"
+          gltf-model="#bracket-mast-top-model"
+        ></a-entity>
+        <a-entity
+          class="bracket-mast-top"
+          gltf-model="#bracket-mast-top-model"
+          position="3 0 0"
+        ></a-entity>
+        <a-entity
+          class="bracket-mast-ped"
+          gltf-model="#bracket-ped-model"
+        ></a-entity>
+        <a-entity class="signal-ped" gltf-model="#signal-ped-model">
+
+          
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <!-- ped-signal ped-off ped-walk-on ped-hand-on -->
+            <a-entity
+              mixin="ped-signal ped-off"
+              position="0.15 -1.45 0"
+            ></a-entity>
+            <a-entity
+              mixin="ped-signal ped-walk-on"
+              position="0.15 -1.45 0.02"
+              bind__visible="signal.now.phase['2p'] === 'W'"
+              lensflare="createLight: false; relative: true; size:100; src: #lensflare; lightColor:white;"
+            ></a-entity>
+            <a-entity
+              mixin="ped-signal ped-hand-on"
+              position="0.15 -1.45 0.02"
+              bind__visible="signal.now.phase['2p'] === 'H'"
+              lensflare="createLight: false; relative: true; size:100; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity
+              class="flash-parent"
+              bind__visible="signal.now.phase['2p'] === 'F'"
+            >
+              <a-entity
+                mixin="ped-signal ped-hand-on"
+                position="0.15 -1.45 0.02"
+                lensflare="createLight: false; relative: true; size:100; src: #lensflare; lightColor:red;"
+                flash
+              ></a-entity>
+            </a-entity>
+          </a-entity>
+
+        </a-entity>
+        <a-entity
+          class="signal phase"
+          gltf-model="#signal-model"
+          position="0.302 0 0"
+          rotation="0 -20.1 0"
+        >
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <a-entity
+              mixin="signal-led red-off"
+              position="0 0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led red-on"
+              position="0 0.356 0.02"
+              bind__visible="signal.now.phase['2'] === 'R'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity mixin="signal-led yellow-off" position="0 0 0"></a-entity>
+            <a-entity
+              mixin="signal-led yellow-on"
+              position="0 0 0.02"
+              bind__visible="signal.now.phase['2'] === 'Y'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: yellow;"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-off"
+              position="0 -0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-on"
+              position="0 -0.356 0.02"
+              bind__visible="signal.now.phase['2'] === 'G'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: green;"
+            ></a-entity>
+          </a-entity>
+        </a-entity>
+        <a-entity
+          class="signal"
+          gltf-model="#signal-model"
+          position="-8.138 3.160 0"
+        >
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <a-entity
+              mixin="signal-led red-off"
+              position="0 0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led red-on"
+              position="0 0.356 0.02"
+              bind__visible="signal.now.phase['2'] === 'R'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity mixin="signal-led yellow-off" position="0 0 0"></a-entity>
+            <a-entity
+              mixin="signal-led yellow-on"
+              position="0 0 0.02"
+              bind__visible="signal.now.phase['2'] === 'Y'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: yellow;"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-off"
+              position="0 -0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-on"
+              position="0 -0.356 0.02"
+              bind__visible="signal.now.phase['2'] === 'G'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: green;"
+            ></a-entity>
+          </a-entity>
+        </a-entity>
+        <a-entity
+          class="signal"
+          gltf-model="#signal-model"
+          position="-5.133 3.160 0"
+        >
+          <a-entity class="lightbank" position="0 3.9343 0.531">
+            <a-entity
+              mixin="signal-led red-off"
+              position="0 0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led red-on"
+              position="0 0.356 0.02"
+              bind__visible="signal.now.phase['2'] === 'R'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor:red;"
+            ></a-entity>
+            <a-entity mixin="signal-led yellow-off" position="0 0 0"></a-entity>
+            <a-entity
+              mixin="signal-led yellow-on"
+              position="0 0 0.02"
+              bind__visible="signal.now.phase['2'] === 'Y'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: yellow;"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-off"
+              position="0 -0.356 0"
+            ></a-entity>
+            <a-entity
+              mixin="signal-led green-on"
+              position="0 -0.356 0.02"
+              bind__visible="signal.now.phase['2'] === 'G'"
+              lensflare="createLight: false; relative: true; size:300; src: #lensflare; lightColor: green;"
+            ></a-entity>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+    </a-scene>
+  </body>
+</html>
